@@ -1,0 +1,10 @@
+/* Solo de KDM: el título que se esconde detrás del techo y la línea de "¿reparar o cambiar?" */
+(()=>{const q=(s,e=document)=>[...e.querySelectorAll(s)],quieto=matchMedia("(prefers-reduced-motion:reduce)").matches,WA=document.documentElement.dataset.wa;
+const t=document.querySelector("[data-hunde]");if(t&&!quieto){let p=0;const f=()=>{p=0;const y=Math.min(scrollY,700);t.style.transform=`translate3d(0,${(y*.82).toFixed(1)}px,0)`;t.style.opacity=y>420?Math.max(0,1-(y-420)/160):1};addEventListener("scroll",()=>{if(!p)p=requestAnimationFrame(f)},{passive:true});f()}
+q("[data-decide]").forEach(z=>{const g=q("fieldset",z),v=z.querySelector(".vs"),r=z.querySelector("[data-titulo]"),e=z.querySelector("[data-porque]"),a=z.querySelector("[data-pedir]");
+const pon=()=>{const el=g.map(f=>f.querySelector("[aria-pressed=true]")),ya=el.filter(Boolean),s=ya.reduce((n,b)=>n+ +b.dataset.peso,0),m=ya.length;let x=50;if(m)x=Math.max(14,Math.min(86,50-s*9));v.style.setProperty("--x",x+"%");v.dataset.lado=x>56?"reparar":x<44?"cambiar":"";
+const falta=g.length-m;r.textContent=!m?"Contesta y mira hacia dónde se mueve":falta?`Te ${falta==1?"falta una":"faltan "+falta}`:x>56?"Parece un arreglo":x<44?"Toca hablar de techo nuevo":"Hay que subir a mirar";
+e.textContent=!m?"No es un diagnóstico. Es una idea para saber qué preguntar.":falta?"Sigue. Con las cuatro te decimos hacia dónde va.":x>56?"Lo que cuentas suena a un daño por partes. Con fotos te decimos si se puede reparar.":x<44?"Por la edad y lo que falla, un parche podría durar poco. Se confirma arriba, con fotos.":"Puede ir para cualquier lado. Una revisión lo aclara antes de gastar.";
+a.href=`https://wa.me/${WA}?text=${encodeURIComponent(m?`Hola, hice la prueba en su página. ${ya.map(b=>b.dataset.dice).join(", ")}. ¿Se puede reparar o hay que cambiarlo?`:"Hola, quiero saber si mi techo se puede reparar o hay que cambiarlo.")}`};
+g.forEach(f=>q("button",f).forEach(b=>b.onclick=()=>{const s=b.getAttribute("aria-pressed")=="true";q("button",f).forEach(x=>x.setAttribute("aria-pressed",false));b.setAttribute("aria-pressed",!s);pon()}));pon()});
+})();
