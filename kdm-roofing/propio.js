@@ -1,4 +1,4 @@
-/* Solo de KDM: el título que se esconde detrás del techo y la línea de "¿reparar o cambiar?" */
+/* Solo de esta web: el título que se esconde detrás del techo y la línea de "¿reparar o cambiar?" */
 (()=>{const q=(s,e=document)=>[...e.querySelectorAll(s)],quieto=matchMedia("(prefers-reduced-motion:reduce)").matches,WA=document.documentElement.dataset.wa;
 const t=document.querySelector("[data-hunde]");if(t&&!quieto){let p=0;const f=()=>{p=0;const y=Math.min(scrollY,700);t.style.transform=`translate3d(0,${(y*.82).toFixed(1)}px,0)`;t.style.opacity=y>420?Math.max(0,1-(y-420)/160):1};addEventListener("scroll",()=>{if(!p)p=requestAnimationFrame(f)},{passive:true});f()}
 q("[data-decide]").forEach(z=>{const g=q("fieldset",z),v=z.querySelector(".vs"),r=z.querySelector("[data-titulo]"),e=z.querySelector("[data-porque]"),a=z.querySelector("[data-pedir]");
