@@ -1,0 +1,24 @@
+/* Highlight: la cámara que te sigue, el monitor de 4 canales y el amanecer */
+(()=>{const q=(s,e=document)=>[...e.querySelectorAll(s)],quieto=matchMedia("(prefers-reduced-motion:reduce)").matches,cel=matchMedia("(max-width:900px)"),R=document.documentElement.dataset.raiz||"";
+/* giro: 29 posiciones de lado a lado por 3 de altura */
+const cv=document.querySelector("[data-giro]");if(cv&&!quieto){const NX=29,NY=3,im=[],x=cv.getContext("2d"),z=cv.closest(".port");let tx=.4,ty=.45,ax=.4,ay=.45,ult=-1,vis=true,libre=performance.now()+1200,ya=0;const filas=cel.matches?[1]:[1,2,0];
+const trae=async()=>{for(const f of filas){const p=[];for(let i=0;i<NX;i++){const k=f*NX+i;p.push(fetch(`${R}giro/${String(k).padStart(2,"0")}.webp`).then(r=>r.ok?r.blob():Promise.reject()).then(createImageBitmap).then(b=>{im[k]=b}).catch(()=>{}))}await Promise.all(p);ya++}};
+const arranca=()=>trae();document.readyState=="complete"?arranca():addEventListener("load",arranca);
+if(matchMedia("(hover:hover)").matches)addEventListener("pointermove",e=>{if(!vis)return;const r=cv.getBoundingClientRect();tx=Math.max(0,Math.min(1,.5+(e.clientX-(r.left+r.width*.55))/(innerWidth*1.05)));ty=Math.max(0,Math.min(1,.5+(e.clientY-(r.top+r.height*.4))/(innerHeight*1.1)));libre=performance.now()+3500},{passive:true});
+z.addEventListener("touchmove",e=>{tx=e.touches[0].clientX/innerWidth;libre=performance.now()+2500},{passive:true});
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)requestAnimationFrame(d)}).observe(z);
+function d(t){if(!vis||document.hidden)return;requestAnimationFrame(d);if(!ya)return;if(t>libre){tx=.46+.40*Math.sin((t-libre)/2600);ty=.5}ax+=(tx-ax)*.075;ay+=(ty-ay)*.075;const c=Math.round(ax*(NX-1)),f=ya<filas.length?1:Math.round(ay*(NY-1)),k=f*NX+c;if(k==ult||!im[k])return;ult=k;if(cv.width!=im[k].width){cv.width=im[k].width;cv.height=im[k].height}x.drawImage(im[k],0,0);cv.classList.add("lista")}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&vis)requestAnimationFrame(d)})}
+/* reloj de la ciudad en el monitor */
+const re=q("[data-reloj]");if(re.length){const pon=()=>{const t=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());re.forEach(e=>e.textContent=t)};pon();setInterval(pon,1000)}
+/* monitor: enciende canales y arma el mensaje */
+q("[data-monitor]").forEach(m=>{const bo=q("[data-canal]",m),ce=q(".canal",m),a=m.querySelector("[data-pedir]"),cu=m.querySelector("[data-cuenta]"),re=m.querySelector(".rejilla");const mas=q("[data-mas]",m);
+const pon=()=>{const on=bo.filter(b=>b.getAttribute("aria-pressed")=="true"),n=on.concat(mas.filter(x=>x.checked)).map(b=>b.dataset.n||b.value);ce.forEach((c,i)=>c.classList.toggle("va",bo[i].getAttribute("aria-pressed")=="true"));cu.textContent=n.length?n.length+(n.length==1?" cámara":" cámaras"):"Enciende la primera";const li=n.length>1?n.slice(0,-1).join(", ")+" y "+n.at(-1):n[0];a.href=`https://wa.me/${document.documentElement.dataset.wa}?text=`+encodeURIComponent(n.length?`Hola, armé mi idea en su página. Quiero ${n.length} ${n.length==1?"cámara":"cámaras"}: ${li}. ¿Me dan precio?`:"Hola, quiero ayuda para saber cuántas cámaras necesito.")};
+bo.forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!="true");re.classList.remove("sola");pon()});mas.forEach(x=>x.onchange=pon);
+ce.forEach((c,i)=>c.onclick=()=>{if(!c.classList.contains("va")){bo[i].click();return}const s=re.classList.toggle("sola");ce.forEach(x=>x.classList.toggle("grande",s&&x==c))});pon();
+if(!quieto){const ini=bo.map(b=>b.getAttribute("aria-pressed")=="true");bo.forEach(b=>b.setAttribute("aria-pressed",false));pon();new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();ini.forEach((v,i)=>v&&setTimeout(()=>{bo[i].setAttribute("aria-pressed",true);pon()},300+i*420))},{threshold:.35}).observe(re)}});
+/* amanecer: la noche se retira con el desplazamiento */
+q("[data-amanece]").forEach(s=>{const lu=s.querySelector(".luna"),b=s.querySelector(".cie"),t=q(".dia,.nocturno",s);if(quieto){s.classList.add("suelta");return}let p=0;const f=()=>{p=0;const r=s.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const v=Math.max(0,Math.min(1,(-r.top)/(r.height-innerHeight))),e=Math.max(0,Math.min(1,(v-.12)/.5));lu.style.opacity=(1-e*e*(3-2*e)).toFixed(3);b.style.transform=`scale(${(1.1-.1*v).toFixed(3)})`;s.classList.toggle("ya",e>.55)};const g=()=>{if(!p)p=requestAnimationFrame(f)};addEventListener("scroll",g,{passive:true});addEventListener("resize",g);f()});
+/* paneles que se abren */
+q("[data-abanico]").forEach(a=>{const h=q("a",a),pon=x=>h.forEach(y=>y.classList.toggle("va",y==x));h.forEach(x=>{x.addEventListener("pointerenter",e=>{if(e.pointerType=="mouse")pon(x)});x.addEventListener("focus",()=>pon(x))})});
+})();
