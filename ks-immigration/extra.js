@@ -1,0 +1,6 @@
+(()=>{const $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const t=$$(".pestanas button"),f=$$(".folio"),abre=(i,foco)=>{t.forEach((x,j)=>{x.setAttribute("aria-selected",i===j);x.tabIndex=i===j?0:-1});f.forEach((x,j)=>x.hidden=i!==j);if(foco)t[i].focus()};
+t.forEach((x,i)=>{x.addEventListener("click",()=>abre(i));x.addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();abre((i+d+t.length)%t.length,1)}})});
+f.forEach(x=>{const c=$$("input[type=checkbox]",x),p=x.querySelector(".cuenta"),d=x.querySelector("[name=detalle]");x.addEventListener("change",()=>{const s=c.filter(y=>y.checked);p.textContent=s.length===c.length?"¡Los tienes todos! Eso adelanta mucho.":`Tienes ${s.length} de ${c.length}. Trae lo que tengas.`;d.value=s.length?`Ya tengo: ${s.map(y=>y.value.toLowerCase()).join(", ")}.`:"Todavía no reúno los papeles."})});
+const h=$$(".hojita");if(h.length&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const o=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){setTimeout(()=>x.target.classList.remove("espera2"),150+h.indexOf(x.target)*260);o.unobserve(x.target)}}),{threshold:.5});h.forEach(x=>{x.classList.add("espera2");o.observe(x)})}
+})();
