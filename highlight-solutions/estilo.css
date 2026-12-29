@@ -56,3 +56,4 @@ body{background:linear-gradient(180deg,#eef2f8,#e2e9f2 50%,#edf1f7)}main>section
 @media(max-width:380px){.cab .bt i{display:none}.cab .bt{padding:5px 18px}.cab .bt::before{display:none}}
 @media(min-width:901px){.busca{flex:0 1 1060px}}
 @media(max-width:350px){.can button{padding-inline:12px;gap:6px;font-size:15px;min-width:0}.can{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.marca{white-space:nowrap}

@@ -45,3 +45,4 @@ body{background:linear-gradient(180deg,#f0ebe3,#e6dfd3 60%,#ece7de)}main>section
 .ph h1 span{display:block}.port h1{text-wrap:balance}@media(min-width:901px){.port .fon::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(80deg,rgb(20 18 16/.82) 8%,rgb(20 18 16/.45) 38%,transparent 60%)}}
 @media(max-width:700px){.mos .f5.f5{grid-column:span 2}.cp .bt{white-space:nowrap}}
 @media(max-width:420px){.mq b{font-size:22px}.mq span{left:18px;right:74px}}
+.marca{white-space:nowrap}
