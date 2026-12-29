@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://crocebrayan.github.io/demos/maqmart/sitemap.xml
