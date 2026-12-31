@@ -61,3 +61,7 @@ body{background:linear-gradient(180deg,#f6faf8,#e6f1eb 40%,#f3f8f5 75%,#e3efe8)}
 #ficha+.puente{padding-top:var(--s)!important}
 .cab .mega .panel{left:auto;right:max(clamp(16px,3vw,43px),calc((100vw - 1500px)/2));margin-left:0}
 @media(max-width:360px){.coti button b,.coti button span{font-size:14px}}
+/* compañías */
+.ali{padding-top:0!important}.ali ul{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:20px 40px;margin:36px 0 26px;padding:34px 0;border-block:1px solid #bcd8cc}.ali li{font-size:clamp(22px,2.4vw,34px);font-weight:650;letter-spacing:-.03em;color:#0a5342;line-height:1.15}.ali p{color:var(--suave)}.ph+.nos+.ali{padding-top:0}
+@media(max-width:900px){.ali ul{grid-template-columns:1fr 1fr}}@media(max-width:420px){.ali ul{gap:18px 16px}.ali li{font-size:20px}}
+.fil{grid-template-columns:1fr 1fr}@media(max-width:700px){.fil{grid-template-columns:1fr}}
