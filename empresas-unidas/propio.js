@@ -1,17 +1,20 @@
-/* Lo propio de esta web: la etiqueta que se llena y el viaje del grano. Sin esto, todo se lee igual. */
+/* Portada: el kiosco que se enciende, gira y se abre. Y las lamas de dos caras que cambian una imagen por otra. */
 (()=>{const q=(s,e=document)=>[...e.querySelectorAll(s)],quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
-/* etiqueta y portada que se llenan con lo que la persona elige */
-q("[data-arma]").forEach(m=>{const a=m.querySelector("[data-pedir]"),r=m.querySelector("[data-resumen]"),ent=m.querySelector("[data-refleja]"),eco=m.querySelector("[data-eco]"),bo=q("[data-item]",m);
-const pon=()=>{const n=ent.value.trim();eco.textContent=n||eco.dataset.base;eco.classList.toggle("lleno",!!n);
-q("[data-eti]",m).forEach(e=>{const g=e.dataset.eti,l=bo.filter(b=>b.getAttribute("aria-pressed")=="true"&&(g=="varios"?!b.dataset.uno:b.dataset.uno==g)).map(b=>b.dataset.corto);e.textContent=l.join(" · ")||e.dataset.base||""});
-/* el kit ya escribió el mensaje; aquí se le suma el nombre */
-const u=new URL(a.href),t=u.searchParams.get("text").replace(/ Es para: .*$/,"");a.href="https://wa.me/"+document.documentElement.dataset.wa+"?text="+encodeURIComponent(n?t+" Es para: "+n+".":t);
-r.textContent=r.textContent.replace(/^Tu pedido: /,"Llevas: ")};
-m.addEventListener("click",e=>e.target.closest("[data-item]")&&pon());ent.addEventListener("input",pon);pon()});
-/* el viaje: cada foto sube sobre la anterior mientras bajas */
-if(!quieto)q("[data-viaje]").forEach(z=>{const li=q("li",z),n=li.length,h=z.querySelector(".hilo b");z.classList.add("vivo");q("img",z).forEach(i=>i.loading="eager");let p=0;
-const pinta=()=>{p=0;const r=z.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;const g=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight))),s=g*(n-1)*1.06;let va=0;
-li.forEach((l,i)=>{const t=i?Math.min(1,Math.max(0,(s-i+1)/.72)):1,e=1-Math.pow(1-t,3);l.style.setProperty("--e",e.toFixed(4));if(t>.55)va=i});
-li.forEach((l,i)=>{l.classList.toggle("va",i==va);l.classList.toggle("ya",i<va)});z.style.setProperty("--c",li[va].dataset.c);h.style.transform=`scaleY(${g.toFixed(4)})`},pide=()=>{if(!p)p=requestAnimationFrame(pinta)};
-addEventListener("scroll",pide,{passive:true});addEventListener("resize",pide);pinta()});
+const E=document.querySelector(".esc");if(E&&!quieto){const base=E.dataset.seq,cv=E.querySelector("canvas"),x=cv.getContext("2d"),T=q(".et",E),pz=E.querySelector(".pz"),li=q("li",pz);let tipo,meta,F=[],ses=0,intro=0,act=0,u=0,ult=-1,listo=false;
+const cual=()=>innerWidth/innerHeight<.8?"m":"d",f=(k,i)=>`${base}${k}/${String(i).padStart(3,"0")}.webp`;
+const carga=(k,i,s)=>new Promise(r=>{if(F[i])return r();const m=new Image;m.onload=()=>{if(s==ses){F[i]=m;if(i==ult)ult=-1}r()};m.onerror=r;m.src=f(k,i)});
+const cola=async(k,l,s)=>{let j=0;await Promise.all(Array.from({length:8},async()=>{while(j<l.length&&s==ses)await carga(k,l[j++],s)}))};
+const mide=()=>{const d=Math.min(devicePixelRatio||1,1.75);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;ult=-1};
+const pinta=i=>{let j=i,d=0;while(!F[j]&&d<meta.n){d++;j=F[i-d]?i-d:F[i+d]?i+d:i}const m=F[j];if(!m||j===ult)return;ult=j;const W=cv.width,H=cv.height,s=Math.max(W/m.naturalWidth,H/m.naturalHeight),w=m.naturalWidth*s,h=m.naturalHeight*s;x.drawImage(m,(W-w)/2,(H-h)/2,w,h);cv.classList.add("va")};
+const TR=[[-1,.13],[.2,.35],[.47,.77],[.92,2]];
+const paso=()=>{T.forEach((t,i)=>{const a=u>=TR[i][0]&&u<TR[i][1];t.classList.toggle("va",a);t.inert=!a});E.style.setProperty("--velo",u>.8?Math.max(.0,1-(u-.8)*6):1);const ab=u>.5&&u<.76;pz.classList.toggle("va",ab);if(ab&&meta){const i=Math.round(meta.a+u*(meta.n-meta.a-1))-meta.a,A=meta.p[i],m=F.find(Boolean);if(!A||!m)return;const W=cv.clientWidth,H=cv.clientHeight,s=Math.max(W/m.naturalWidth,H/m.naturalHeight),w=m.naturalWidth*s,h=m.naturalHeight*s;li.forEach((l,j)=>{l.style.transform=`translate(${((W-w)/2+A[j][0]*w).toFixed(1)}px,${((H-h)/2+A[j][1]*h).toFixed(1)}px) translateY(-50%)`})}};
+let t0=0;const cuadro=t=>{const r=E.getBoundingClientRect(),v=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));if(r.bottom>-50&&listo){u+=(v-u)*.14;if(Math.abs(v-u)<.0004)u=v;if(u<.004&&intro<meta.a){if(!t0)t0=t;intro=Math.min(meta.a,(t-t0)/1000*13);pinta(Math.min(meta.a-1,Math.floor(intro)))}else{intro=meta.a;pinta(Math.round(meta.a+u*(meta.n-meta.a-1)))}paso()}requestAnimationFrame(cuadro)};
+const arranca=async()=>{const k=cual();if(k==tipo)return mide();tipo=k;const s=++ses;listo=false;F=[];meta=await(await fetch(`${base}${k}.json`)).json();if(s!=ses)return;mide();const A=meta.a,N=meta.n;const ya=scrollY>innerHeight*.3;if(!ya)await Promise.race([cola(k,[...Array(A).keys()],s),new Promise(r=>setTimeout(r,3500))]);else intro=A;listo=true;const ord=[],vi=new Set;for(const p of[12,6,3,1])for(let i=A;i<N;i+=p)if(!vi.has(i)){vi.add(i);ord.push(i)}ord.splice(1,0,N-1);cola(k,ord,s)};
+const cab=document.querySelector(".cab"),so=()=>cab.classList.toggle("sobre",E.getBoundingClientRect().bottom>90);so();addEventListener("scroll",so,{passive:true});paso();arranca();addEventListener("resize",arranca);requestAnimationFrame(cuadro)}else if(E)E.querySelector(".et").classList.add("va");
+/* lamas */
+q("[data-tri]").forEach(z=>{const tv=z.querySelector(".tv"),im=[...tv.children],b=q("[data-ir]",z),v=q("[data-ficha]",z);let act=0,cola=null,ocup=false;
+const gira=async n=>{if(n==act)return;if(ocup){cola=n;return}ocup=true;const de=im[act],a=im[n];a.loading="eager";try{await a.decode()}catch{}const s=n>act?1:-1;act=n;if(!quieto){const N=tv.clientWidth<700?8:16,L=document.createElement("div");L.className="la";L.style.setProperty("--w",100/N+"cqw");L.style.setProperty("--s",s);const src=e=>e.currentSrc||e.src,pos=e=>getComputedStyle(e).objectPosition;for(let i=0;i<N;i++){const c=document.createElement("i");c.style.setProperty("--i",i);c.innerHTML=`<b><img alt="" src="${src(de)}" style="object-position:${pos(de)}"></b><b><img alt="" src="${src(a)}" style="object-position:${pos(a)}"></b>`;L.append(c)}tv.append(L);await Promise.all(q("img",L).slice(0,2).map(i=>i.decode().catch(()=>{})));de.classList.remove("va");void L.offsetWidth;L.classList.add("ya");await new Promise(r=>setTimeout(r,950+34*N+40));a.classList.add("va");L.remove()}else{de.classList.remove("va");a.classList.add("va")}ocup=false;if(cola!=null){const c=cola;cola=null;gira(c)}};
+const pon=n=>{b.forEach((x,i)=>{x.classList.toggle("va",i==n);x.setAttribute("aria-pressed",i==n);x.closest("li")?.classList.toggle("va",i==n)});v.forEach((x,i)=>{x.classList.toggle("va",i==n);x.inert=i!=n});gira(n)};b.forEach((x,i)=>x.onclick=()=>pon(i));pon(0);new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){im.forEach(i=>i.loading="eager");o.disconnect()}},{rootMargin:"900px"}).observe(tv)});
+/* mapa */
+q(".map").forEach(m=>{const a=q("[data-e]",m),pon=n=>a.forEach(x=>x.classList.toggle("va",x.dataset.e==n));a.forEach(x=>{x.addEventListener("pointerenter",()=>pon(x.dataset.e));x.addEventListener("focus",()=>pon(x.dataset.e));if(x.tagName=="path")x.onclick=()=>m.querySelector(`a[data-e="${x.dataset.e}"]`).click()});pon(m.dataset.va||"Táchira")});
 })();
