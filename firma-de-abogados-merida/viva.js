@@ -1,0 +1,38 @@
+/* Foto viva: la foto de portada reacciona al cursor. El efecto lo dice data-viva: niebla, lluvia, sol o seda. Sin WebGL o con "menos movimiento" queda la foto. */
+(()=>{const im=document.querySelector("img[data-viva]");if(!im||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const caja=im.parentElement,z=im.closest("section"),c=document.createElement("canvas");c.setAttribute("aria-hidden","true");const g=c.getContext("webgl",{antialias:false,alpha:false});if(!g)return;
+const COM=`precision highp float;uniform sampler2D f,m,b;uniform vec2 R,E,O,P;uniform float t;
+float h1(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+float no(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h1(i),h1(i+vec2(1,0)),q.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),q.x),q.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*no(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+float hu(vec2 v){return smoothstep(.1,.85,texture2D(m,v).r);}
+`,EF={
+niebla:`void main(){vec2 s=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),v=s/R,u=(s-O)/E;float a=R.x/R.y;vec2 q=vec2(v.x*a,v.y)*1.7;
+float w=fb(q*1.3+vec2(t*.05,-t*.02)),d=fb(q+vec2(-t*.07,t*.015)+w*1.5),k=hu(v);
+float n=smoothstep(.28,.82,d)*(.5+.5*smoothstep(0.,.65,v.y));n*=(1.-k*.96)*mix(.7,.9,step(1.,a));vec3 o=texture2D(f,u+(w-.5)*.004).rgb;
+o=mix(o,pow(o,vec3(.8))*vec3(1.16,1.08,.95),k*.75);vec3 nb=mix(vec3(.80,.86,.88),vec3(.97,.94,.89),smoothstep(.7,.1,v.y)+.2*w);gl_FragColor=vec4(mix(o,nb,clamp(n*1.04,0.,.96)),1.);}`,
+lluvia:`vec3 capa(vec2 u,float e,float T){vec2 as=vec2(2.,1.),U=u*e*as;U.y-=T*.25;vec2 id=floor(U),G=fract(U)-.5;float n=h1(id),tt=T+n*6.2831,w=u.y*-10.;float x=(n-.5)*.8;x+=(.4-abs(x))*sin(3.*w)*pow(sin(w),6.)*.45;float y=sin(tt+sin(tt+sin(tt)*.5))*.45;y+=(G.x-x)*(G.x-x);
+vec2 dp=(G-vec2(x,y))/as;float d=smoothstep(.055,.03,length(dp));vec2 tp=(G-vec2(x,-T*.25))/as;tp.y=(fract(tp.y*8.)-.5)/8.;float tr=smoothstep(.03,.01,length(tp)),es=smoothstep(-.05,.05,-dp.y)*smoothstep(-.5,y,-G.y*-1.);es=smoothstep(.05,-.05,dp.y)*smoothstep(-.5,y,G.y);tr*=es;es*=smoothstep(.05,.04,abs(dp.x));return vec3(d*dp+tr*tp,es+d);}
+void main(){vec2 s=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),v=s/R,u=(s-O)/E;vec2 q=(s-.5*R)/R.y;float T=mod(t,7200.),k=hu(v);
+vec3 D=capa(q,3.2,T)+capa(q*1.23+7.54,4.1,T*1.1)+capa(q*1.35+1.54,5.6,T)*.8;
+vec2 gi=floor(q*34.),gq=fract(q*34.)-.5;float n=h1(gi);vec2 pp=gq-(vec2(n,fract(n*34.))-.5)*.6;float vi=fract(T*.06+n),gs=smoothstep(.26*n,.05,length(pp))*smoothstep(0.,.08,vi)*(1.-vi)*step(.45,n);
+vec2 of=D.xy*(1.-k)*.0+D.xy*-3.2-pp*gs*.16;float cl=clamp(max(k,max(D.z,gs*1.6)),0.,1.);vec2 uu=clamp(u+of*.9,0.,1.);vec3 o=mix(texture2D(b,uu).rgb*1.02+.055,texture2D(f,uu).rgb*1.1,cl);o+=gs*.07*smoothstep(.0,-.2,pp.y)+length(D.xy)*.5;gl_FragColor=vec4(o,1.);}`,
+sol:`void main(){vec2 s=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),v=s/R,u=(s-O)/E;float a=R.x/R.y;vec3 p=texture2D(f,u).rgb;float l=dot(p,vec3(.3,.59,.11));
+vec2 q=vec2(v.x*a*.9,v.y*2.2);float n=fb(q*1.25+vec2(-t*.045,t*.008)+fb(q*.8+t*.02)),L=smoothstep(.5,.72,n)*.85;L=clamp(max(L,hu(v)),0.,1.);
+vec3 so=mix(vec3(l),p,.28)*vec3(.34,.38,.45);so=so*.92+vec3(.012,.016,.024);vec3 or=pow(p,vec3(.86))*vec3(1.2,1.02,.74);or+=vec3(.95,.66,.22)*pow(l,2.2)*.28;gl_FragColor=vec4(mix(so,or,L),1.);}`,
+seda:`float al(vec2 q){float w=fb(q*1.1+vec2(t*.05,t*.03));vec2 d=q-vec2(P.x*R.x/R.y,P.y)*1.2;float r=length(d);return sin(q.x*3.1+q.y*2.2+w*5.+t*.55)*.5+sin(q.x*-1.7+q.y*4.3-w*3.6+t*.38)*.34+sin(r*13.-t*3.2)*exp(-r*r*7.)*.3+exp(-r*r*10.)*.55;}
+void main(){vec2 s=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),v=s/R,u=(s-O)/E;float a=R.x/R.y;vec2 q=vec2(v.x*a,v.y)*1.2;float e=.012;
+float A=al(q);vec2 n=vec2(al(q+vec2(e,0.))-A,al(q+vec2(0.,e))-A)/e;vec3 o=texture2D(f,clamp(u+n*.0042,0.,1.)).rgb;float br=dot(n,normalize(vec2(-.6,-.8)))*.13;o*=1.+br;o+=vec3(.95,.5,.58)*pow(max(0.,br),2.)*.34*(.25+o.r*2.);gl_FragColor=vec4(o,1.);}`};
+const tipo=im.dataset.viva,sh=(y,s)=>{const x=g.createShader(y);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.warn(g.getShaderInfoLog(x));return x},Q=g.createProgram();g.attachShader(Q,sh(g.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));g.attachShader(Q,sh(g.FRAGMENT_SHADER,COM+EF[tipo]));g.linkProgram(Q);if(!g.getProgramParameter(Q,g.LINK_STATUS))return;g.useProgram(Q);
+g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const at=g.getAttribLocation(Q,"a");g.enableVertexAttribArray(at);g.vertexAttribPointer(at,2,g.FLOAT,false,0,0);
+const U=n=>g.getUniformLocation(Q,n),tex=(i,s)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR]].forEach(x=>g.texParameteri(g.TEXTURE_2D,...x));g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s)};
+const h=document.createElement("canvas"),W=160,H=90;h.width=W;h.height=H;const x=h.getContext("2d",{willReadFrequently:true});x.fillStyle="#000";x.fillRect(0,0,W,H);
+const radio={niebla:25,lluvia:8,sol:25,seda:19}[tipo],apaga={niebla:.012,lluvia:.006,sol:.024,seda:.03}[tipo],punto=(a,b,r,f)=>{x.save();x.translate(a*W,b*H);x.scale(1,innerWidth/innerHeight>1?1:.5);const d=x.createRadialGradient(0,0,0,0,0,r);d.addColorStop(0,`rgba(255,255,255,${f})`);d.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=d;x.fillRect(-r,-r,2*r,2*r);x.restore()};
+let px=.7,py=.5,ax=px,ay=py,tp=-9,ve=true,dp=1;const mide=()=>{const b=caja.getBoundingClientRect();dp=Math.min(devicePixelRatio||1,1.5,1800/b.width);const w=c.width=Math.round(b.width*dp),l=c.height=Math.round(b.height*dp);g.viewport(0,0,w,l);const ar=im.naturalWidth/im.naturalHeight,e=Math.max(w/ar,l),an=e*ar,[a,o]=getComputedStyle(im).objectPosition.split(" ").map(v=>parseFloat(v)/100);g.uniform2f(U("R"),w,l);g.uniform2f(U("E"),an,e);g.uniform2f(U("O"),(w-an)*a,(l-e)*o)};
+z.addEventListener("pointermove",e=>{const b=caja.getBoundingClientRect();px=(e.clientX-b.left)/b.width;py=(e.clientY-b.top)/b.height;tp=performance.now()/1000},{passive:true});
+const arranca=()=>{try{tex(0,im);const p=document.createElement("canvas");p.width=96;p.height=64;p.getContext("2d").drawImage(im,0,0,96,64);tex(2,p);tex(1,h)}catch(e){return}
+["f","m","b"].forEach((n,i)=>g.uniform1i(U(n),i));caja.append(c);mide();new ResizeObserver(mide).observe(caja);new IntersectionObserver(e=>{ve=e[0].isIntersecting}).observe(caja);const t0=performance.now()/1000,uT=U("t"),uP=U("P");let n=0,le=0,an=0,ult=0;
+const dib=ms=>{if(c.isConnected)requestAnimationFrame(dib);if(!ve||document.hidden){an=0;return}if(an&&n<60){n++;if(ms-an>48)le++;if(n===60&&le>34){c.remove();return}}an=ms;const s=ms/1000,t=s-t0,dt=Math.min(.05,s-ult||.016);ult=s;if(s-tp>3){px=.66+.2*Math.sin(t*.31);py=.48+.2*Math.sin(t*.47+1)}
+ax+=(px-ax)*.11;ay+=(py-ay)*.11;x.fillStyle=`rgba(0,0,0,${Math.min(1,apaga*dt*60)})`;x.fillRect(0,0,W,H);if(tipo!="lluvia"||s-tp<3)punto(ax,ay,radio,tipo=="lluvia"?.5:.11);
+if(tipo=="lluvia"){const q=(t+1.2)%8;if(q<2.2){const k=q/2.2,o=-Math.PI*(.06+.88*(.5-.5*Math.cos(k*Math.PI*2)));x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=5;x.beginPath();x.moveTo(W*.58+Math.cos(o)*12,H*1.12+Math.sin(o)*12);x.lineTo(W*.58+Math.cos(o)*96,H*1.12+Math.sin(o)*96);x.stroke()}}
+g.activeTexture(g.TEXTURE1);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,h);g.uniform1f(uT,t+20);g.uniform2f(uP,ax,ay);g.drawArrays(g.TRIANGLES,0,3);if(!c.classList.contains("va"))c.classList.add("va")};requestAnimationFrame(dib)};
+im.complete&&im.naturalWidth?arranca():im.addEventListener("load",arranca,{once:true})})();
