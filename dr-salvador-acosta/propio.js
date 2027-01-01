@@ -8,4 +8,6 @@ w.href=liga(`Hola, detuvieron a un familiar el ${dia(i)} a las ${f12(i)} Necesit
 b.forEach(x=>x.onclick=()=>{d=+x.dataset.dia;b.forEach(y=>y.setAttribute("aria-pressed",y==x));if(!t.value)t.focus();pon()});t.oninput=pon;setInterval(pon,3e4)});
 /* frase que se completa */
 q("[data-caso]").forEach(z=>{const s=z.querySelector("select"),p=q(".cp",z),pon=()=>p.forEach((x,i)=>x.hidden=i!=s.value);s.onchange=pon;pon()});
+/* documentos marcados → hoja y mensaje */
+q("[data-papeles]").forEach(z=>{const b=q(".chs button",z),o=z.querySelector("ol"),w=z.querySelector(".hoja .bt"),vac=o.innerHTML,base=w.href;b.forEach(x=>x.onclick=()=>{x.setAttribute("aria-pressed",x.getAttribute("aria-pressed")!="true");const l=b.filter(y=>y.getAttribute("aria-pressed")=="true").map(y=>y.textContent);o.innerHTML=l.length?l.map(t=>`<li>${t}</li>`).join(""):vac;w.href=l.length?liga(`Hola, necesito redactar con el Dr. Salvador Acosta: ${l.join(", ")}.`):base})});
 })();
